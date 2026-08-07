@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 .env
+src/server/.env
+package-lock.json
+yarn.lock
+
+# Uploaded images (keep folder via .gitkeep)
+src/server/uploads/*
+!src/server/uploads/.gitkeep
 
 # Editor directories and files
 .vscode/*
