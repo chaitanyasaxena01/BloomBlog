@@ -50,9 +50,19 @@ Vercel hosts the **Vite SPA** only. Point the project at this repo and keep:
 - **Build Command:** `pnpm run build`
 - **Output Directory:** `dist`
 
-Set frontend env vars in Vercel: `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_TINYMCE_API_KEY`, and `VITE_API_URL` (URL of your separately hosted Express API).
+#### Required environment variables (Production + Preview)
 
-The Express API in `src/server` needs a Node host (Railway, Render, Fly.io, etc.) — not Vercel’s static/serverless SPA output.
+| Variable | Required | Notes |
+|----------|----------|--------|
+| `VITE_CLERK_PUBLISHABLE_KEY` | **Yes** | Must start with `pk_test_` or `pk_live_`. Without it the app shows a setup screen (previously a blank page). |
+| `VITE_API_URL` | Yes for posts | Your Express API base, e.g. `https://your-api.example.com/api` |
+| `VITE_TINYMCE_API_KEY` | Optional | Rich text editor |
+
+**Important:** Vite bakes `VITE_*` values into the JS bundle at **build** time. After adding or changing env vars in Vercel, you must **Redeploy** (Deployments → ⋮ → Redeploy). Saving env alone does nothing until the next build.
+
+Also add your Vercel domain under Clerk Dashboard → **Configure → Domains / Allowed origins**.
+
+The Express API in `src/server` needs a Node host (Railway, Render, Fly.io, etc.) — not Vercel’s static SPA output.
 
 ### 2. Environment variables
 
