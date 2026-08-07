@@ -26,17 +26,20 @@ Fill in:
 
 4. **API URL** — default `VITE_API_URL=http://localhost:9000/api`
 
-## 2. Install
+## 2. Install (Node 24 + pnpm)
 
 ```bash
-npm install
+# Use Node 24 (nvm / fnm / asdf reading .nvmrc)
+corepack enable
+corepack prepare pnpm@10.32.1 --activate
+pnpm install
 ```
 
 ## 3. Database migrations
 
 ```bash
-npx prisma generate
-npx prisma migrate deploy
+pnpm prisma:generate
+pnpm exec prisma migrate deploy
 ```
 
 If you have old Appwrite-era data with password columns, the migration  
@@ -46,10 +49,10 @@ If you have old Appwrite-era data with password columns, the migration
 
 ```bash
 # API
-npm run dev:server
+pnpm dev:server
 
 # Frontend (separate terminal)
-npm run dev
+pnpm dev
 ```
 
 On first successful sign-in, the app calls `POST /api/users/sync` so your Clerk user exists in Postgres before you create posts.

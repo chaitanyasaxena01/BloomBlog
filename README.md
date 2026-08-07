@@ -23,7 +23,8 @@ Prisma runs **only on the server**. The Vite app never imports `@prisma/client`.
 
 ## Prerequisites
 
-- Node.js 18+
+- **Node.js 24.x** (see `.nvmrc` / `package.json` `engines`)
+- **pnpm** 10+ (`corepack enable && corepack prepare pnpm@10.32.1 --activate`)
 - NeonDB (or any PostgreSQL) database
 - Clerk application
 - TinyMCE API key (optional but recommended)
@@ -35,10 +36,23 @@ Prisma runs **only on the server**. The Vite app never imports `@prisma/client`.
 ```bash
 git clone https://github.com/chaitanyasaxena01/BloomBlog.git
 cd BloomBlog
-npm install
+pnpm install
 ```
 
 `postinstall` runs `prisma generate` for the shared client used by the Express API.
+
+### Deploying the frontend on Vercel
+
+Vercel hosts the **Vite SPA** only. Point the project at this repo and keep:
+
+- **Node.js Version:** `24.x` (Project Settings → General)
+- **Install Command:** `pnpm install` (set in `vercel.json`)
+- **Build Command:** `pnpm run build`
+- **Output Directory:** `dist`
+
+Set frontend env vars in Vercel: `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_TINYMCE_API_KEY`, and `VITE_API_URL` (URL of your separately hosted Express API).
+
+The Express API in `src/server` needs a Node host (Railway, Render, Fly.io, etc.) — not Vercel’s static/serverless SPA output.
 
 ### 2. Environment variables
 
@@ -74,10 +88,10 @@ Two terminals:
 
 ```bash
 # Terminal 1 — API
-npm run dev:server
+pnpm dev:server
 
 # Terminal 2 — frontend
-npm run dev
+pnpm dev
 ```
 
 - App: http://localhost:5173  
@@ -117,11 +131,11 @@ src/
 
 | Script | Description |
 |--------|-------------|
-| `npm run dev` | Vite frontend |
-| `npm run dev:server` | Express API with reload |
-| `npm run build` | Production frontend build |
-| `npm run prisma:generate` | Generate Prisma client |
-| `npm run prisma:migrate` | Dev migrations |
+| `pnpm dev` | Vite frontend |
+| `pnpm dev:server` | Express API with reload |
+| `pnpm build` | Production frontend build |
+| `pnpm prisma:generate` | Generate Prisma client |
+| `pnpm prisma:migrate` | Dev migrations |
 
 ## License
 
