@@ -1,7 +1,7 @@
 {
   "name": "bloomblog",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "packageManager": "pnpm@10.32.1",
   "engines": {
@@ -9,16 +9,17 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:server": "node --watch src/server/index.js",
-    "dev:all": "node --watch src/server/index.js & vite",
-    "build": "vite build",
-    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "dev:server": "tsx watch src/server/index.ts",
+    "dev:all": "tsx watch src/server/index.ts & vite",
+    "build": "pnpm typecheck && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "postinstall": "prisma generate --schema=prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
     "prisma:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
     "prisma:deploy": "prisma migrate deploy --schema=prisma/schema.prisma",
-    "server:start": "node src/server/index.js"
+    "server:start": "tsx src/server/index.ts"
   },
   "dependencies": {
     "@clerk/backend": "^1.21.0",
@@ -39,6 +40,10 @@
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.15",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/multer": "^1.4.13",
+    "@types/node": "^22.20.1",
     "@types/react": "^18.2.15",
     "@types/react-dom": "^18.2.7",
     "@vitejs/plugin-react": "^4.0.3",
@@ -50,6 +55,8 @@
     "postcss": "^8.4.31",
     "prisma": "^5.22.0",
     "tailwindcss": "^3.3.3",
+    "tsx": "^4.23.10",
+    "typescript": "^5.9.3",
     "vite": "^4.4.5"
   },
   "pnpm": {
@@ -62,4 +69,3 @@
     ]
   }
 }
-

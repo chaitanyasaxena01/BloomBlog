@@ -1,6 +1,6 @@
 # BloomBlog
 
-A full-stack blogging app built with **React + Vite**, **Clerk** authentication, **Express**, and **Prisma / PostgreSQL**.
+A full-stack blogging app built with **React + Vite + TypeScript**, **Clerk** authentication, **Express**, and **Prisma / PostgreSQL**.
 
 ## Features
 
@@ -132,8 +132,9 @@ src/
 | Script | Description |
 |--------|-------------|
 | `pnpm dev` | Vite frontend |
-| `pnpm dev:server` | Express API with reload |
-| `pnpm build` | Production frontend build |
+| `pnpm dev:server` | Express API (`tsx watch`) |
+| `pnpm build` | Typecheck + production frontend build |
+| `pnpm typecheck` | Strict TypeScript (`noImplicitAny`) for app + server |
 | `pnpm prisma:generate` | Generate Prisma client |
 | `pnpm prisma:migrate` | Dev migrations |
 
