@@ -2,10 +2,12 @@
 
 ## Stack
 
-- **Frontend:** React, Vite, Tailwind, Redux, React Router, TinyMCE
+- **Frontend:** React, Vite, **TypeScript**, Tailwind, Redux, React Router, TinyMCE
 - **Auth:** Clerk (`@clerk/clerk-react` + server-side JWT verify)
-- **API:** Express in `src/server`
+- **API:** Express in `src/server` (TypeScript via `tsx`)
 - **Database:** PostgreSQL via Prisma (NeonDB recommended)
+
+Strict mode is on (`noImplicitAny`); the codebase avoids `any`.
 
 ## 1. Environment
 
