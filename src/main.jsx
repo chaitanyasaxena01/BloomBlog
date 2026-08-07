@@ -103,12 +103,20 @@ const router = createBrowserRouter([
 },
 ])
 
+const publishableKey = conf.clerkPublishableKey
+
+if (!publishableKey) {
+  console.error(
+    'Missing VITE_CLERK_PUBLISHABLE_KEY. Copy .env.example to .env and add your Clerk key.'
+  )
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ClerkProvider publishableKey={conf.clerkPublishableKey}>
+    <ClerkProvider publishableKey={publishableKey || 'pk_placeholder'}>
       <Provider store={store}>
-        <RouterProvider router={router}/>
+        <RouterProvider router={router} />
       </Provider>
     </ClerkProvider>
-  </React.StrictMode>,
+  </React.StrictMode>
 )

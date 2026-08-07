@@ -1,17 +1,10 @@
-// Prisma client setup
-import { PrismaClient } from '@prisma/client';
+// Prisma Client must only run on the server (Node).
+// The browser app talks to the Express API in src/server instead.
+//
+// Import Prisma only from server code, e.g.:
+//   import { PrismaClient } from '@prisma/client'
+//
+// This file intentionally does not instantiate PrismaClient so Vite
+// never bundles a Node-only database driver into the SPA.
 
-// Create a singleton instance of PrismaClient
-let prisma;
-
-if (process.env.NODE_ENV === 'production') {
-  prisma = new PrismaClient();
-} else {
-  // In development, use a global variable to prevent multiple instances during hot-reloading
-  if (!global.prisma) {
-    global.prisma = new PrismaClient();
-  }
-  prisma = global.prisma;
-}
-
-export default prisma;
+export default null

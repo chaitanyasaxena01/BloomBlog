@@ -1,44 +1,24 @@
-// Storage service (placeholder for file uploads)
-// In a real implementation, you would use a service like AWS S3, Cloudinary, etc.
+// File storage via BloomBlog API (local uploads served from /uploads)
+import apiService from './api.js';
 
 export class StorageService {
-  constructor() {
-    // Initialize storage service
-  }
-
-  // Upload a file and return its ID
   async uploadFile(file) {
-    try {
-      // This is a placeholder. In a real implementation, you would:
-      // 1. Upload the file to a storage service
-      // 2. Return the file ID or URL
-      const fileId = `file-${Date.now()}`;
-      console.log(`File uploaded with ID: ${fileId}`);
-      return { $id: fileId };
-    } catch (error) {
-      console.log("Storage service :: uploadFile :: error", error);
-      throw error;
-    }
+    const result = await apiService.uploadFile(file);
+    // Normalize to a simple shape used by the form
+    return {
+      id: result.id,
+      url: result.url,
+    };
   }
 
-  // Delete a file by ID
-  async deleteFile(fileId) {
-    try {
-      // This is a placeholder. In a real implementation, you would:
-      // 1. Delete the file from your storage service
-      console.log(`File deleted with ID: ${fileId}`);
-      return true;
-    } catch (error) {
-      console.log("Storage service :: deleteFile :: error", error);
-      return false;
-    }
+  async deleteFile(_fileId) {
+    // Server deletes images when the owning post is deleted.
+    // Standalone delete endpoint can be added later if needed.
+    return true;
   }
 
-  // Get a file preview URL
   getFilePreview(fileId) {
-    // This is a placeholder. In a real implementation, you would:
-    // 1. Generate a URL for the file
-    return `https://placeholder-image.com/${fileId}`;
+    return apiService.getFilePreview(fileId);
   }
 }
 
