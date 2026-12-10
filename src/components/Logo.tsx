@@ -1,17 +1,21 @@
+import { Feather } from 'lucide-react';
+
 export interface LogoProps {
-  width?: string;
+  compact?: boolean;
 }
 
-function Logo({ width = '100px' }: LogoProps) {
+function Logo({ compact = false }: LogoProps) {
   return (
-    <div className="flex items-center" style={{ maxWidth: width }}>
-      <div className="bg-primary-600 text-white px-2 py-1 rounded-l-lg">
-        <span className="font-display text-2xl font-bold">Bloom</span>
-      </div>
-      <div className="bg-secondary-700 text-white px-2 py-1 rounded-r-lg">
-        <span className="font-display text-2xl font-bold">Blog</span>
-      </div>
-    </div>
+    <span className="inline-flex items-center gap-2.5 select-none">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white shadow-sm">
+        <Feather className="h-4 w-4" />
+      </span>
+      {!compact && (
+        <span className="font-serif text-xl font-semibold tracking-tight text-secondary-900 dark:text-secondary-50">
+          Bloom<span className="text-primary-600 dark:text-primary-400">Blog</span>
+        </span>
+      )}
+    </span>
   );
 }
 

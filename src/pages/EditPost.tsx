@@ -25,7 +25,7 @@ function EditPost() {
       .catch((err: unknown) => {
         if (!cancelled) {
           setError(getErrorMessage(err, 'Post not found'));
-          setTimeout(() => navigate('/'), 1500);
+          window.setTimeout(() => navigate('/dashboard'), 1500);
         }
       })
       .finally(() => {
@@ -38,26 +38,23 @@ function EditPost() {
 
   if (loading) {
     return (
-      <div className="py-16 text-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary-500 mx-auto" />
+      <div className="py-20 text-center">
+        <div className="animate-spin rounded-full h-9 w-9 border-2 border-secondary-200 dark:border-secondary-700 border-t-primary-600 mx-auto" />
       </div>
     );
   }
 
   if (!post) {
     return (
-      <div className="py-16 text-center text-secondary-600">
+      <div className="py-20 text-center text-secondary-600 dark:text-secondary-400">
         {error || 'Post not found'}
       </div>
     );
   }
 
   return (
-    <div className="py-8">
+    <div className="py-6 sm:py-8">
       <Container>
-        <h1 className="text-2xl font-bold text-secondary-800 mb-6 px-2">
-          Edit post
-        </h1>
         <PostForm post={post} />
       </Container>
     </div>

@@ -1,6 +1,4 @@
-/** Shared domain types used by the SPA (API responses / forms). */
-
-export type PostStatus = 'active' | 'inactive' | 'draft';
+export type PostStatus = 'published' | 'draft' | 'active' | 'inactive';
 
 export interface AuthorSummary {
   id: string;
@@ -18,30 +16,44 @@ export interface PostDTO {
   id: string;
   title: string;
   slug: string;
+  excerpt: string;
   content: string;
   featuredImage: string | null;
   featuredImageUrl?: string | null;
+  tags: string[];
   status: string;
+  readingTime: number;
+  views: number;
+  publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
   userId: string;
   author?: AuthorSummary | null;
 }
 
+export interface TagSummary {
+  tag: string;
+  count: number;
+}
+
 export interface CreatePostInput {
   title: string;
   slug: string;
+  excerpt?: string;
   content: string;
   featuredImage?: string | null;
-  status?: string;
+  tags?: string[];
+  status?: PostStatus;
 }
 
 export interface UpdatePostInput {
   title?: string;
   slug?: string;
+  excerpt?: string;
   content?: string;
   featuredImage?: string | null;
-  status?: string;
+  tags?: string[];
+  status?: PostStatus;
 }
 
 export interface SyncUserInput {
@@ -67,6 +79,10 @@ export interface DeletePostResponse {
 export interface GetPostsParams {
   status?: string;
   authorId?: string;
+  q?: string;
+  tag?: string;
+  limit?: number;
+  offset?: number;
 }
 
 export interface ApiErrorBody {

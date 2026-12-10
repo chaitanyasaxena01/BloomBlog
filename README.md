@@ -1,153 +1,86 @@
 # BloomBlog
 
-A full-stack blogging app built with **React + Vite + TypeScript**, **Clerk** authentication, **Express**, and **Prisma / PostgreSQL**.
+BloomBlog is a full-stack publishing platform built with React, Vite, TypeScript, Clerk authentication, Express, and Prisma on PostgreSQL.
 
-## Features
+## What bloggers get
 
-- Sign up / sign in with Clerk
-- Create, edit, and delete blog posts (author-only)
-- Featured image uploads (stored by the API)
-- Rich text editing with TinyMCE
-- Public feed of active posts + personal dashboard
+- Key-free Markdown studio with Write, Split, and Preview modes
+- Slash commands (`/`) for headings, pull quotes, code blocks, checklists, tables, dividers, and image uploads
+- Starter templates (Essay, Technical Guide, Newsletter Issue, Changelog)
+- Automatic local draft persistence in `localStorage` with crash recovery
+- Portable `.md` import and export with YAML frontmatter
+- Optional cover images (file upload or external URL), topic tags, custom slugs, and live search preview
+- Editorial reader with dark mode, reading progress bar, auto-generated table of contents, copyable code blocks, and `DOMPurify` sanitization
+- Creator Studio dashboard with one-click Publish/Unpublish, Duplicate, Copy Link, Export, and word/view counts
+- Built-in search (`/`), topic filters, and RSS 2.0 feed at `/api/feed.xml`
 
-## Architecture
+## Quick start (zero-config local demo)
 
-```
-Browser (React SPA)  ──HTTP──►  Express API (src/server)
-                                      │
-                                      ▼
-                               Prisma → PostgreSQL (Neon)
-```
-
-Prisma runs **only on the server**. The Vite app never imports `@prisma/client`.
-
-## Prerequisites
-
-- **Node.js 24.x** (see `.nvmrc` / `package.json` `engines`)
-- **pnpm** 10+ (`corepack enable && corepack prepare pnpm@10.32.1 --activate`)
-- NeonDB (or any PostgreSQL) database
-- Clerk application
-- TinyMCE API key (optional but recommended)
-
-## Setup
-
-### 1. Clone and install
+Run the seeded in-memory API and Vite frontend together without configuring Postgres or Clerk:
 
 ```bash
-git clone https://github.com/chaitanyasaxena01/BloomBlog.git
-cd BloomBlog
 pnpm install
+pnpm dev:demo
 ```
 
-`postinstall` runs `prisma generate` for the shared client used by the Express API.
+- App: http://localhost:5173
+- API: http://localhost:9000
+- RSS Feed: http://localhost:9000/api/feed.xml
 
-### Deploying the frontend on Vercel
+## Production setup
 
-Vercel hosts the **Vite SPA** only. Point the project at this repo and keep:
+### 1. Environment variables
 
-- **Node.js Version:** `24.x` (Project Settings → General)
-- **Install Command:** `pnpm install` (set in `vercel.json`)
-- **Build Command:** `pnpm run build`
-- **Output Directory:** `dist`
-
-#### Required environment variables (Production + Preview)
-
-| Variable | Required | Notes |
-|----------|----------|--------|
-| `VITE_CLERK_PUBLISHABLE_KEY` | **Yes** | Must start with `pk_test_` or `pk_live_`. Without it the app shows a setup screen (previously a blank page). |
-| `VITE_API_URL` | Yes for posts | Your Express API base, e.g. `https://your-api.example.com/api` |
-| `VITE_TINYMCE_API_KEY` | Optional | Rich text editor |
-
-**Important:** Vite bakes `VITE_*` values into the JS bundle at **build** time. After adding or changing env vars in Vercel, you must **Redeploy** (Deployments → ⋮ → Redeploy). Saving env alone does nothing until the next build.
-
-Also add your Vercel domain under Clerk Dashboard → **Configure → Domains / Allowed origins**.
-
-The Express API in `src/server` needs a Node host (Railway, Render, Fly.io, etc.) — not Vercel’s static SPA output.
-
-### 2. Environment variables
-
-Copy `.env.example` to `.env` in the project root and fill in values:
+Copy `.env.example` to `.env` and fill in your Clerk and PostgreSQL credentials:
 
 ```bash
 cp .env.example .env
-# Also used by the API when started from src/server:
-cp .env.example src/server/.env
 ```
 
-| Variable | Where | Purpose |
-|----------|--------|---------|
-| `VITE_CLERK_PUBLISHABLE_KEY` | Frontend | Clerk public key |
-| `VITE_TINYMCE_API_KEY` | Frontend | TinyMCE |
-| `VITE_API_URL` | Frontend | API base (default `http://localhost:9000/api`) |
-| `CLERK_SECRET_KEY` | Server only | Verify JWTs (**never** prefix with `VITE_`) |
-| `DATABASE_URL` | Server / Prisma | Postgres connection string |
+| Variable | Side | Purpose |
+|----------|------|---------|
+| `VITE_CLERK_PUBLISHABLE_KEY` | Frontend | Clerk public key (`pk_test_` or `pk_live_`) |
+| `VITE_API_URL` | Frontend | Express API base URL (default `http://localhost:9000/api`) |
+| `CLERK_SECRET_KEY` | Server | Verifies Clerk session JWTs |
+| `DATABASE_URL` | Server | PostgreSQL connection string |
 | `PORT` | Server | API port (default `9000`) |
+| `CLIENT_ORIGINS` | Server | Comma-separated allowed CORS origins |
+| `SITE_URL` | Server | Public site URL used in RSS links |
 
-### 3. Database
+### 2. Database migrations
 
 ```bash
-npx prisma generate
-npx prisma migrate deploy
-# or during development:
-# npx prisma migrate dev
+pnpm prisma:generate
+pnpm prisma:deploy
 ```
 
-### 4. Run
-
-Two terminals:
+### 3. Run API and frontend
 
 ```bash
-# Terminal 1 — API
 pnpm dev:server
-
-# Terminal 2 — frontend
 pnpm dev
 ```
 
-- App: http://localhost:5173  
-- API: http://localhost:9000  
+## API routes
 
-## API overview
+| Method | Path | Auth | Behavior |
+|--------|------|------|----------|
+| GET | `/api/health` | No | API and database health |
+| GET | `/api/feed.xml` | No | RSS 2.0 feed of published posts |
+| GET | `/api/tags` | No | Topic counts across published posts |
+| GET | `/api/posts` | Optional | List published posts (`?q=`, `?tag=`, `?limit=`, `?offset=`); returns drafts only for the authenticated author |
+| GET | `/api/posts/:slug` | Optional | Read a published post, or a draft when authenticated as its author |
+| POST | `/api/posts/:slug/view` | No | Increment view count on a published post |
+| POST | `/api/users/sync` | Yes | Upsert signed-in user record |
+| POST | `/api/posts` | Yes | Create a draft or published post |
+| PUT | `/api/posts/:slug` | Author | Update post fields or toggle draft/published |
+| DELETE | `/api/posts/:slug` | Author | Delete post and local cover image |
+| POST | `/api/upload` | Yes | Upload image (`multipart` field `image`, max 5 MB) |
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/health` | No | Health + DB check |
-| POST | `/api/users/sync` | Yes | Upsert Clerk user into Postgres |
-| GET | `/api/posts` | No | List posts (`?status=active\|all`, `?authorId=`) |
-| GET | `/api/posts/:slug` | No | Get one post |
-| POST | `/api/posts` | Yes | Create post |
-| PUT | `/api/posts/:slug` | Yes (author) | Update post |
-| DELETE | `/api/posts/:slug` | Yes (author) | Delete post |
-| POST | `/api/upload` | Yes | Upload featured image (`multipart` field `image`) |
+## Verification
 
-Protected routes expect `Authorization: Bearer <Clerk session JWT>`.
+Run the full typecheck, ESLint, Vitest unit/API suite, and production Vite build:
 
-## Project structure
-
+```bash
+pnpm verify
 ```
-prisma/                 # Single source of truth for schema + migrations
-src/
-  components/           # UI components
-  pages/                # Route pages
-  lib/api.js            # Frontend HTTP client
-  lib/storage.js        # Upload helpers → API
-  server/               # Express API
-    index.js
-    uploads/            # Local image storage (gitignored contents)
-  store/                # Redux (auth mirror of Clerk)
-```
-
-## Scripts
-
-| Script | Description |
-|--------|-------------|
-| `pnpm dev` | Vite frontend |
-| `pnpm dev:server` | Express API (`tsx watch`) |
-| `pnpm build` | Typecheck + production frontend build |
-| `pnpm typecheck` | Strict TypeScript (`noImplicitAny`) for app + server |
-| `pnpm prisma:generate` | Generate Prisma client |
-| `pnpm prisma:migrate` | Dev migrations |
-
-## License
-
-Private / educational project.

@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@clerk/clerk-react';
-import { useAppSelector } from '../store/store';
+import { useSession } from '../lib/sessionContext';
 
 export interface AuthLayoutProps {
   children: ReactNode;
@@ -14,8 +13,7 @@ export default function AuthLayout({
 }: AuthLayoutProps) {
   const navigate = useNavigate();
   const [loader, setLoader] = useState(true);
-  const authStatus = useAppSelector((state) => state.auth.status);
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useSession();
 
   useEffect(() => {
     if (!isLoaded) {
@@ -29,12 +27,12 @@ export default function AuthLayout({
       navigate('/');
     }
     setLoader(false);
-  }, [isLoaded, isSignedIn, authStatus, navigate, authentication]);
+  }, [isLoaded, isSignedIn, navigate, authentication]);
 
   if (!isLoaded || loader) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500" />
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-9 w-9 border-2 border-secondary-200 dark:border-secondary-700 border-t-primary-600" />
       </div>
     );
   }
