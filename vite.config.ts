@@ -9,7 +9,7 @@ export default defineConfig({
         manualChunks: {
           clerk: ['@clerk/clerk-react'],
           markdown: ['marked', 'dompurify', 'html-react-parser'],
-          router: ['react-router-dom', '@reduxjs/toolkit', 'react-redux'],
+          router: ['react-router-dom'],
         },
       },
     },

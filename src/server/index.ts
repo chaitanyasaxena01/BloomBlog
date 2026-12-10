@@ -55,7 +55,7 @@ const server = app.listen(PORT, () => {
   );
   if (!demoMode && !clerkSecretKey) {
     console.warn(
-      'CLERK_SECRET_KEY is not set. Write routes decode JWT payloads without signature verification (local dev only).'
+      'CLERK_SECRET_KEY is not set. Authenticated write routes fail closed with 401 until configured.'
     );
   }
 });

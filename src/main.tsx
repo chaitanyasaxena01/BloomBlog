@@ -2,8 +2,6 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
-import { Provider } from 'react-redux';
-import store from './store/store';
 import {
   Navigate,
   RouterProvider,
@@ -111,9 +109,7 @@ if (conf.demoMode) {
     <React.StrictMode>
       <ThemeProvider>
         <DemoSessionProvider>
-          <Provider store={store}>
-            <RouterProvider router={router} />
-          </Provider>
+          <RouterProvider router={router} />
         </DemoSessionProvider>
       </ThemeProvider>
     </React.StrictMode>
@@ -128,9 +124,7 @@ if (conf.demoMode) {
       <ThemeProvider>
         <ClerkProvider publishableKey={publishableKey}>
           <ClerkSessionProvider>
-            <Provider store={store}>
-              <RouterProvider router={router} />
-            </Provider>
+            <RouterProvider router={router} />
           </ClerkSessionProvider>
         </ClerkProvider>
       </ThemeProvider>

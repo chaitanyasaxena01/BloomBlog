@@ -109,7 +109,7 @@ export default function PostForm({ post }: PostFormProps) {
     if (!title.trim() && !content.trim() && !excerpt.trim()) return;
     const timer = window.setTimeout(() => {
       const updatedAt = new Date().toISOString();
-      saveLocalDraft(draftKey, {
+      const saved = saveLocalDraft(draftKey, {
         title,
         slug,
         excerpt,
@@ -119,7 +119,7 @@ export default function PostForm({ post }: PostFormProps) {
         status: post ? normalizePostStatus(post.status) : 'draft',
         updatedAt,
       });
-      setAutosaveTime(updatedAt);
+      if (saved) setAutosaveTime(updatedAt);
     }, 500);
     return () => window.clearTimeout(timer);
   }, [draftKey, title, slug, excerpt, content, tags, featuredImage, post]);

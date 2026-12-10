@@ -1,16 +1,12 @@
 import { useState, useEffect } from 'react';
-import './App.css';
-import { login, logout } from './store/authSlice';
 import { Footer, Header } from './components';
 import { Outlet } from 'react-router-dom';
 import apiService from './lib/api';
-import { useAppDispatch } from './store/store';
 import { getErrorMessage } from './types';
 import { useSession } from './lib/sessionContext';
 
 function App() {
   const [loading, setLoading] = useState(true);
-  const dispatch = useAppDispatch();
   const { isLoaded, isSignedIn, user, getToken } = useSession();
 
   useEffect(() => {
@@ -23,7 +19,6 @@ function App() {
 
     const sync = async () => {
       if (isSignedIn && user) {
-        dispatch(login(user));
         try {
           await apiService.syncUser({
             name: user.name,
@@ -32,14 +27,12 @@ function App() {
         } catch (err: unknown) {
           console.warn('User sync failed:', getErrorMessage(err));
         }
-      } else {
-        dispatch(logout());
       }
       setLoading(false);
     };
 
     void sync();
-  }, [isLoaded, isSignedIn, user, dispatch]);
+  }, [isLoaded, isSignedIn, user]);
 
   if (loading) {
     return (

@@ -150,13 +150,16 @@ export function createApp(options: ServerAppOptions): express.Express {
     const token = header.slice('Bearer '.length).trim();
     if (!token) return null;
 
-    if (demoMode && token === 'demo-token') {
-      return 'demo-author';
+    if (demoMode) {
+      if (token === 'demo-token') {
+        return 'demo-author';
+      }
+      const payload = parseJwtPayload(token);
+      return payload?.sub ?? payload?.userId ?? null;
     }
 
     if (!clerkSecretKey) {
-      const payload = parseJwtPayload(token);
-      return payload?.sub ?? payload?.userId ?? null;
+      return null;
     }
 
     try {

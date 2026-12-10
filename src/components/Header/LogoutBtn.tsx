@@ -1,17 +1,13 @@
 import { LogOut } from 'lucide-react';
-import { logout } from '../../store/authSlice';
-import { useAppDispatch } from '../../store/store';
 import { getErrorMessage } from '../../types';
 import { useSession } from '../../lib/sessionContext';
 
 function LogoutBtn() {
-  const dispatch = useAppDispatch();
   const { signOut } = useSession();
 
   const logoutHandler = async () => {
     try {
       await signOut();
-      dispatch(logout());
     } catch (error: unknown) {
       console.error('Error signing out:', getErrorMessage(error));
     }

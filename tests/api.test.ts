@@ -141,4 +141,21 @@ describe('BloomBlog Express API', () => {
     expect(rss.text).toContain('Why Independent Writing Feels Alive Again');
     expect(rss.text).not.toContain('Notes on Building a Weekly Newsletter Cadence');
   });
+
+  it('fails closed on authenticated writes when CLERK_SECRET_KEY is unset outside demo mode', async () => {
+    const prodApp = createApp({
+      repository: repo,
+      uploadsDir: path.join(os.tmpdir(), 'bloomblog-test-uploads'),
+      clientOrigins: ['http://localhost:5173'],
+      clerkSecretKey: '',
+      demoMode: false,
+    });
+
+    const res = await request(prodApp)
+      .post('/api/posts')
+      .set('Authorization', `Bearer ${fakeJwt('demo-author')}`)
+      .send({ title: 'Forged', content: 'Should fail' });
+
+    expect(res.status).toBe(401);
+  });
 });

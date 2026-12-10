@@ -17,11 +17,12 @@ export function draftKeyFor(postSlug?: string): string {
   return postSlug ? `${DRAFT_PREFIX}edit:${postSlug}` : `${DRAFT_PREFIX}new`;
 }
 
-export function saveLocalDraft(key: string, draft: LocalDraft): void {
+export function saveLocalDraft(key: string, draft: LocalDraft): boolean {
   try {
     window.localStorage.setItem(key, JSON.stringify(draft));
+    return true;
   } catch {
-    // Storage quota or private browsing may block localStorage
+    return false;
   }
 }
 
@@ -56,11 +57,12 @@ export function loadLocalDraft(key: string): LocalDraft | null {
   }
 }
 
-export function clearLocalDraft(key: string): void {
+export function clearLocalDraft(key: string): boolean {
   try {
     window.localStorage.removeItem(key);
+    return true;
   } catch {
-    // Ignore storage cleanup failures
+    return false;
   }
 }
 
