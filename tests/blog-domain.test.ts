@@ -42,9 +42,9 @@ describe('blog domain helpers', () => {
     expect(estimateReadingTime(html)).toBe(1);
   });
 
-  it('extracts concise excerpts without markup noise', () => {
-    const excerpt = extractExcerpt('## Intro\n\nThis is **clean** [linked text](https://example.com) for readers.', 38);
-    expect(excerpt).toBe('Intro This is clean linked text for...');
+  it('extracts concise excerpts from body prose without heading noise', () => {
+    const excerpt = extractExcerpt('## Intro\n\nThis is **clean** [linked text](https://example.com) for readers today.', 38);
+    expect(excerpt).toBe('This is clean linked text for readers...');
   });
 
   it('deduplicates, strips hashtags, and caps tags at 5', () => {

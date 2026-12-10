@@ -86,7 +86,8 @@ export function estimateReadingTime(content: string): number {
 }
 
 export function extractExcerpt(content: string, maxLength = 160): string {
-  const plain = stripMarkup(content);
+  const withoutHeadings = content.replace(/^\s{0,3}#{1,6}\s+.*$/gm, '').trim();
+  const plain = stripMarkup(withoutHeadings || content);
   if (plain.length <= maxLength) return plain;
   const sliced = plain.slice(0, maxLength);
   const lastSpace = sliced.lastIndexOf(' ');
