@@ -1,3 +1,4 @@
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import request from 'supertest';
@@ -157,5 +158,56 @@ describe('BloomBlog Express API', () => {
       .send({ title: 'Forged', content: 'Should fail' });
 
     expect(res.status).toBe(401);
+  });
+
+  it('rejects SVG uploads, accepts PNG uploads, and cleans up local files safely on delete', async () => {
+    const uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bloomblog-upload-'));
+    const uploadApp = createApp({
+      repository: repo,
+      uploadsDir,
+      clientOrigins: ['http://localhost:5173'],
+      demoMode: true,
+    });
+
+    const svgRes = await request(uploadApp)
+      .post('/api/upload')
+      .set('Authorization', 'Bearer demo-token')
+      .attach('image', Buffer.from('<svg onload=alert(1)></svg>'), {
+        filename: 'evil.svg',
+        contentType: 'image/svg+xml',
+      });
+    expect(svgRes.status).toBe(400);
+
+    const pngRes = await request(uploadApp)
+      .post('/api/upload')
+      .set('Authorization', 'Bearer demo-token')
+      .attach('image', Buffer.from([137, 80, 78, 71]), {
+        filename: 'cover.png',
+        contentType: 'image/png',
+      });
+    expect(pngRes.status).toBe(201);
+    expect(typeof pngRes.body.id).toBe('string');
+
+    const uploadedPath = path.join(uploadsDir, pngRes.body.id);
+    expect(fs.existsSync(uploadedPath)).toBe(true);
+
+    const created = await request(uploadApp)
+      .post('/api/posts')
+      .set('Authorization', 'Bearer demo-token')
+      .send({
+        title: 'Uploaded Cover Test',
+        content: 'Body content.',
+        featuredImage: pngRes.body.id,
+      });
+    expect(created.status).toBe(201);
+
+    const deleted = await request(uploadApp)
+      .delete(`/api/posts/${created.body.slug}`)
+      .set('Authorization', 'Bearer demo-token');
+    expect(deleted.status).toBe(200);
+
+    await new Promise((r) => setTimeout(r, 30));
+    expect(fs.existsSync(uploadedPath)).toBe(false);
+    fs.rmSync(uploadsDir, { recursive: true, force: true });
   });
 });

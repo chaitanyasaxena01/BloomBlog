@@ -76,7 +76,11 @@ describe('blog domain helpers', () => {
     const html = '<h2>Overview</h2><p>Body</p><h3>Details &amp; Notes</h3>';
     expect(extractHeadings(html)).toEqual([
       { id: 'overview', text: 'Overview', level: 2 },
-      { id: 'details-amp-notes', text: 'Details &amp; Notes', level: 3 },
+      { id: 'details-notes', text: 'Details & Notes', level: 3 },
+    ]);
+
+    expect(extractHeadings('### Details & Notes')).toEqual([
+      { id: 'details-notes', text: 'Details & Notes', level: 3 },
     ]);
   });
 

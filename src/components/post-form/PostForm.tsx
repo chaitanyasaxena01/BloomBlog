@@ -57,27 +57,31 @@ export default function PostForm({ post }: PostFormProps) {
   const draftKey = draftKeyFor(post?.slug);
 
   const initialDraft = useMemo(() => {
-    if (post) return null;
-    return loadLocalDraft(draftKey);
+    const saved = loadLocalDraft(draftKey);
+    if (!saved) return null;
+    if (!post) return saved;
+    const savedTime = new Date(saved.updatedAt).getTime();
+    const postTime = new Date(post.updatedAt).getTime();
+    return Number.isFinite(savedTime) && savedTime > postTime ? saved : null;
   }, [post, draftKey]);
 
-  const [title, setTitle] = useState(post?.title ?? initialDraft?.title ?? '');
-  const [slug, setSlug] = useState(post?.slug ?? initialDraft?.slug ?? '');
+  const [title, setTitle] = useState(initialDraft?.title ?? post?.title ?? '');
+  const [slug, setSlug] = useState(initialDraft?.slug ?? post?.slug ?? '');
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(
     Boolean(post || initialDraft?.slug)
   );
   const [excerpt, setExcerpt] = useState(
-    post?.excerpt ?? initialDraft?.excerpt ?? ''
+    initialDraft?.excerpt ?? post?.excerpt ?? ''
   );
   const [content, setContent] = useState(
-    post?.content ?? initialDraft?.content ?? ''
+    initialDraft?.content ?? post?.content ?? ''
   );
   const [tags, setTags] = useState<string[]>(
-    post?.tags ?? initialDraft?.tags ?? []
+    initialDraft?.tags ?? post?.tags ?? []
   );
   const [tagInput, setTagInput] = useState('');
   const [featuredImage, setFeaturedImage] = useState<string | null>(
-    post?.featuredImageUrl ?? post?.featuredImage ?? initialDraft?.featuredImage ?? null
+    initialDraft?.featuredImage ?? post?.featuredImage ?? null
   );
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [zenMode, setZenMode] = useState(false);
@@ -247,13 +251,13 @@ export default function PostForm({ post }: PostFormProps) {
 
   const discardRestoredDraft = () => {
     clearLocalDraft(draftKey);
-    setTitle('');
-    setSlug('');
-    setSlugManuallyEdited(false);
-    setExcerpt('');
-    setContent('');
-    setTags([]);
-    setFeaturedImage(null);
+    setTitle(post?.title ?? '');
+    setSlug(post?.slug ?? '');
+    setSlugManuallyEdited(Boolean(post));
+    setExcerpt(post?.excerpt ?? '');
+    setContent(post?.content ?? '');
+    setTags(post?.tags ?? []);
+    setFeaturedImage(post?.featuredImage ?? null);
     setAutosaveTime(null);
     setRestoredBanner(false);
   };

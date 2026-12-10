@@ -131,12 +131,21 @@ export function createApp(options: ServerAppOptions): express.Express {
     },
   });
 
+  const ALLOWED_IMAGE_MIME_TYPES = new Set([
+    'image/png',
+    'image/jpeg',
+    'image/jpg',
+    'image/webp',
+    'image/gif',
+    'image/avif',
+  ]);
+
   const upload = multer({
     storage,
     limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: (_req, file, cb) => {
-      if (!file.mimetype.startsWith('image/')) {
-        cb(new Error('Only image uploads are allowed'));
+      if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype.toLowerCase())) {
+        cb(new Error('Only PNG, JPEG, WebP, GIF, and AVIF images are allowed'));
         return;
       }
       cb(null, true);
@@ -634,7 +643,7 @@ export function createApp(options: ServerAppOptions): express.Express {
     }
     if (
       err instanceof Error &&
-      err.message === 'Only image uploads are allowed'
+      err.message === 'Only PNG, JPEG, WebP, GIF, and AVIF images are allowed'
     ) {
       res.status(400).json({ error: err.message });
       return;

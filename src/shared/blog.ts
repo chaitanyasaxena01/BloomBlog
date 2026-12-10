@@ -85,9 +85,21 @@ export function estimateReadingTime(content: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
+export function decodeBasicHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'");
+}
+
 export function extractExcerpt(content: string, maxLength = 160): string {
-  const withoutHeadings = content.replace(/^\s{0,3}#{1,6}\s+.*$/gm, '').trim();
-  const plain = stripMarkup(withoutHeadings || content);
+  const withoutHeadings = content
+    .replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, ' ')
+    .replace(/^\s{0,3}#{1,6}\s+.*$/gm, '')
+    .trim();
+  const plain = decodeBasicHtmlEntities(stripMarkup(withoutHeadings || content));
   if (plain.length <= maxLength) return plain;
   const sliced = plain.slice(0, maxLength);
   const lastSpace = sliced.lastIndexOf(' ');
@@ -125,7 +137,7 @@ export function normalizeTags(input: unknown): string[] {
 export function createHeadingIdAllocator(): (text: string) => string {
   const counts = new Map<string, number>();
   return (text: string) => {
-    const base = slugify(text) || 'section';
+    const base = slugify(decodeBasicHtmlEntities(text)) || 'section';
     const next = (counts.get(base) ?? 0) + 1;
     counts.set(base, next);
     return next === 1 ? base : `${base}-${next}`;
@@ -142,7 +154,7 @@ export function extractHeadings(content: string): HeadingItem[] {
     let match = htmlHeadingPattern.exec(content);
     while (match) {
       const level = Number(match[1]) as 2 | 3;
-      const text = stripMarkup(match[2]);
+      const text = decodeBasicHtmlEntities(stripMarkup(match[2]));
       if (text) {
         headings.push({ id: allocateId(text), text, level });
       }
