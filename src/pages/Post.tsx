@@ -5,15 +5,7 @@ import { Button, Container } from '../components';
 import parse from 'html-react-parser';
 import { useAppSelector } from '../store/store';
 import { getErrorMessage, type PostDTO } from '../types';
-
-function sanitizeHtml(html: string | null | undefined): string {
-  if (!html || typeof html !== 'string') return '';
-  return html
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-    .replace(/\son\w+="[^"]*"/gi, '')
-    .replace(/\son\w+='[^']*'/gi, '')
-    .replace(/javascript:/gi, '');
-}
+import { renderSafeHtml } from '../lib/markdown';
 
 export default function Post() {
   const [post, setPost] = useState<PostDTO | null>(null);
@@ -141,7 +133,7 @@ export default function Post() {
           )}
         </div>
         <div className="browser-css prose prose-lg max-w-none prose-headings:font-display prose-headings:text-secondary-800 prose-p:text-secondary-600">
-          {parse(sanitizeHtml(post.content))}
+          {parse(renderSafeHtml(post.content))}
         </div>
       </Container>
     </div>

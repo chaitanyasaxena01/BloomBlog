@@ -5,6 +5,7 @@ import apiService from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../../store/store';
 import { getErrorMessage, type PostDTO } from '../../types';
+import { normalizePostStatus } from '../../shared/blog';
 
 export interface PostFormValues {
   title: string;
@@ -58,7 +59,7 @@ export default function PostForm({ post }: PostFormProps) {
         title: data.title,
         slug: data.slug,
         content: data.content,
-        status: data.status,
+        status: normalizePostStatus(data.status),
         featuredImage,
       };
 
