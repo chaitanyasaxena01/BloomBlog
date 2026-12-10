@@ -6,6 +6,7 @@ import {
   type PostDTO,
   type SyncUserInput,
   type SyncUserResponse,
+  type TagSummary,
   type UpdatePostInput,
   type UploadResult,
   isApiErrorBody,
@@ -95,12 +96,27 @@ class ApiService {
     const search = new URLSearchParams();
     if (params.status) search.set('status', params.status);
     if (params.authorId) search.set('authorId', params.authorId);
+    if (params.q) search.set('q', params.q);
+    if (params.tag) search.set('tag', params.tag);
+    if (params.limit !== undefined) search.set('limit', String(params.limit));
+    if (params.offset !== undefined) search.set('offset', String(params.offset));
     const qs = search.toString();
     return this.request<PostDTO[]>(`/posts${qs ? `?${qs}` : ''}`);
   }
 
   getPost(slug: string): Promise<PostDTO> {
     return this.request<PostDTO>(`/posts/${encodeURIComponent(slug)}`);
+  }
+
+  getTags(): Promise<TagSummary[]> {
+    return this.request<TagSummary[]>('/tags');
+  }
+
+  recordView(slug: string): Promise<{ views: number }> {
+    return this.request<{ views: number }>(
+      `/posts/${encodeURIComponent(slug)}/view`,
+      { method: 'POST' }
+    );
   }
 
   createPost(postData: CreatePostInput): Promise<PostDTO> {
@@ -131,6 +147,10 @@ class ApiService {
       method: 'POST',
       formData,
     });
+  }
+
+  getFeedUrl(): string {
+    return `${API_BASE_URL}/feed.xml`;
   }
 
   getFilePreview(fileIdOrUrl: string | null | undefined): string {
