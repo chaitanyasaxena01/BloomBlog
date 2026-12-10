@@ -1,4 +1,4 @@
-import storageService from '../lib/storage';
+import apiService from '../lib/api';
 import { Link } from 'react-router-dom';
 
 export interface PostCardProps {
@@ -18,7 +18,7 @@ function PostCard({
 }: PostCardProps) {
   const href = slug || id;
   const imageSrc =
-    featuredImageUrl || storageService.getFilePreview(featuredImage);
+    featuredImageUrl || apiService.getFilePreview(featuredImage);
 
   return (
     <Link to={`/post/${href}`}>

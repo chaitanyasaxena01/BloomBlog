@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import apiService from '../lib/api';
-import storageService from '../lib/storage';
 import { Button, Container } from '../components';
 import parse from 'html-react-parser';
 import { useAppSelector } from '../store/store';
@@ -83,7 +82,7 @@ export default function Post() {
 
   const imageSrc =
     post.featuredImageUrl ||
-    storageService.getFilePreview(post.featuredImage);
+    apiService.getFilePreview(post.featuredImage);
 
   return (
     <div className="py-8">

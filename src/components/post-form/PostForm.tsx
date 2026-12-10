@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button, Input, RTE, Select } from '..';
 import apiService from '../../lib/api';
-import storageService from '../../lib/storage';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../../store/store';
 import { getErrorMessage, type PostDTO } from '../../types';
@@ -48,7 +47,7 @@ export default function PostForm({ post }: PostFormProps) {
       const imageFile = data.image?.item(0);
 
       if (imageFile) {
-        const file = await storageService.uploadFile(imageFile);
+        const file = await apiService.uploadFile(imageFile);
         featuredImage = file.id;
       } else if (!post) {
         setError('Featured image is required');
@@ -144,7 +143,7 @@ export default function PostForm({ post }: PostFormProps) {
         {post?.featuredImage && (
           <div className="w-full mb-4">
             <img
-              src={storageService.getFilePreview(
+              src={apiService.getFilePreview(
                 post.featuredImageUrl || post.featuredImage
               )}
               alt={post.title}
